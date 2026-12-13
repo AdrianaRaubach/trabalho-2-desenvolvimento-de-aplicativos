@@ -108,6 +108,15 @@ export function listarAnotacoes(usuarioId) {
     .sort((a, b) => b.criadaEm.localeCompare(a.criadaEm));
 }
 
+export function listarTodasAnotacoes() {
+  return [...anotacoes.values()]
+    .map((anotacao) => ({
+      ...anotacao,
+      autor: usuarios.get(anotacao.usuarioId).nome,
+    }))
+    .sort((a, b) => b.criadaEm.localeCompare(a.criadaEm));
+}
+
 export function criarAnotacao(usuarioId, texto) {
   const anotacao = {
     id: randomUUID(),
@@ -119,6 +128,7 @@ export function criarAnotacao(usuarioId, texto) {
   return anotacao;
 }
 
+
 // ------------------------------------------------------- dados iniciais
 
 // Duas contas prontas para a aula. A senha está aqui em texto só porque é
@@ -126,6 +136,7 @@ export function criarAnotacao(usuarioId, texto) {
 export const CONTAS_DE_TESTE = [
   { nome: 'Administrador', email: 'admin@ifrs.edu.br', senha: 'admin123', papel: 'admin' },
   { nome: 'Ana', email: 'ana@ifrs.edu.br', senha: '123456', papel: 'usuario' },
+  { nome: 'Adriana', email: 'moderador@ifrs.edu.br', senha: 'mod123', papel: 'moderador' },
 ];
 
 for (const conta of CONTAS_DE_TESTE) {
