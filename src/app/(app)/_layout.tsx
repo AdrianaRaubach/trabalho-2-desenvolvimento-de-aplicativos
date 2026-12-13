@@ -22,7 +22,8 @@ export default function AppLayout() {
         contentStyle: { backgroundColor: Colors.background },
       }}>
       <Stack.Screen name="index" options={{ title: 'Início' }} />
-      <Stack.Screen name="anotacoes" options={{ title: 'Minhas anotações' }} />
+      <Stack.Screen name="anotacoes/index" options={{ title: 'Minhas anotações' }} />
+      <Stack.Screen name="anotacoes/[id]" options={{ title: 'Anotação' }} />
       <Stack.Screen name="perfil" options={{ title: 'Perfil' }} />
 
       {/* Para quem não é admin, esta rota simplesmente não existe:

@@ -85,6 +85,8 @@ export const api = {
 
   listarAnotacoes: (token: string | null) => requisicao<Anotacao[]>('/anotacoes', { token }),
 
+  buscarAnotacao: (token: string | null, id: string) => requisicao <Anotacao> (`/anotacoes/${id}`, { token }),
+
   criarAnotacao: (token: string | null, texto: string) =>
     requisicao<Anotacao>('/anotacoes', { metodo: 'POST', corpo: { texto }, token }),
 

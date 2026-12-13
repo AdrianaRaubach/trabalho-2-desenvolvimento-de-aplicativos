@@ -12,6 +12,7 @@ import { Colors, Spacing } from '@/constants/theme';
 import { useAuth } from '@/contexts/auth-context';
 import type { Anotacao } from '@/models/usuario';
 import { api } from '@/services/api';
+import { useRouter } from 'expo-router';
 
 // ANOTAÇÕES — src/app/(app)/anotacoes.tsx  ->  rota "/anotacoes"
 //
@@ -28,6 +29,8 @@ export default function AnotacoesScreen() {
 
   const [texto, setTexto] = useState('');
   const [salvando, setSalvando] = useState(false);
+
+  const router = useRouter();
 
   // useEffect com [] roda uma vez, quando a tela é montada: é o momento de
   // buscar os dados. (Requisições e seus estados são a Aula 10 e a 11 —
@@ -69,7 +72,7 @@ export default function AnotacoesScreen() {
       contentContainerStyle={styles.conteudo}
       data={anotacoes}
       keyExtractor={(anotacao) => anotacao.id}
-      renderItem={({ item }) => <AnotacaoItem anotacao={item} />}
+      renderItem={({ item }) => <AnotacaoItem anotacao={item} onPress={() => router.push({ pathname: '/anotacoes/[id]', params: { id: item.id } })}/>}
       ItemSeparatorComponent={() => <View style={styles.separador} />}
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={
