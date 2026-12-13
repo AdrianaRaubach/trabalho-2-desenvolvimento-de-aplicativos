@@ -31,6 +31,7 @@ interface AuthContextValue {
   token: string | null;
   entrar: (email: string, senha: string) => Promise<void>;
   cadastrar: (nome: string, email: string, senha: string) => Promise<void>;
+  carregando: boolean;
   aviso: string | null;
   sair: (motivo?: 'voluntario' | 'expirada') => Promise<void>;
 }
@@ -46,22 +47,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Token e usuário mudam sempre juntos, então vivem em um único estado.
   const [sessao, setSessao] = useState<Sessao | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [carregando, setCarregando] = useState(false);
 
   async function entrar(email: string, senha: string) {
     setAviso(null);
+    setCarregando(true);
     // Se o servidor recusar, api.login lança um erro — e ele sobe até a tela
     // de login, que é quem sabe mostrar a mensagem. O provider não trata.
-    const novaSessao = await api.login(email, senha);
-    setSessao(novaSessao);
-    // Repare: NENHUMA navegação aqui. Mudar o estado basta — o layout raiz
-    // lê `usuario` e troca as rotas disponíveis sozinho.
+    try {
+      const novaSessao = await api.login(email, senha);
+      setSessao(novaSessao);
+      // Repare: NENHUMA navegação aqui. Mudar o estado basta — o layout raiz
+      // lê `usuario` e troca as rotas disponíveis sozinho.
+    } finally {
+      setCarregando(false);
+    }
   }
 
   async function cadastrar(nome: string, email: string, senha: string) {
     setAviso(null);
-    // O servidor já devolve a sessão no cadastro: quem se cadastra entra.
-    const novaSessao = await api.cadastrar(nome, email, senha);
-    setSessao(novaSessao);
+    setCarregando(true);
+    try {
+      // O servidor já devolve a sessão no cadastro: quem se cadastra entra.
+      const novaSessao = await api.cadastrar(nome, email, senha);
+      setSessao(novaSessao);
+    } finally {
+      setCarregando(false);
+    }
   }
 
   async function sair(motivo: 'voluntario' | 'expirada' = 'voluntario') {
@@ -81,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         usuario: sessao?.usuario ?? null,
         token: sessao?.token ?? null,
+        carregando,
         aviso,
         entrar,
         cadastrar,

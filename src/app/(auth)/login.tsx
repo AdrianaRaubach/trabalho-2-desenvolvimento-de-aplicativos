@@ -16,26 +16,22 @@ import { API_URL } from '@/services/api';
 // TELA DE LOGIN — src/app/(auth)/login.tsx  ->  rota "/login"
 //
 // A tela não guarda o usuário: ela só pede ao contexto para entrar. O que
-// é dela é o estado do FORMULÁRIO — campos, erro e "enviando".
+// é dela é o estado do FORMULÁRIO — campos e erro.
 export default function LoginScreen() {
-  const { entrar, aviso } = useAuth();
+  const { entrar, carregando, aviso } = useAuth();
 
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
 
   async function handleEntrar() {
     setErro(null);
-    setEnviando(true);
     try {
       await entrar(email, senha);
       // Deu certo: o AuthProvider mudou `usuario`, o layout raiz reagiu e
       // esta tela já não existe mais. Não há router.replace('/') aqui.
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível entrar.');
-    } finally {
-      setEnviando(false);
     }
   }
 
@@ -78,9 +74,9 @@ export default function LoginScreen() {
         <MensagemErro>{erro}</MensagemErro>
 
         <PrimaryButton
-          label={enviando ? 'Entrando…' : 'Entrar'}
+          label={carregando ? 'Entrando…' : 'Entrar'}
           onPress={handleEntrar}
-          disabled={enviando || !email || !senha}
+          disabled={carregando || !email || !senha}
         />
       </View>
 
