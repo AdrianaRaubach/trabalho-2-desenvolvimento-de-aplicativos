@@ -9,11 +9,13 @@ import { Note } from '@/components/note';
 import { PrimaryButton } from '@/components/primary-button';
 import { Colors, Spacing } from '@/constants/theme';
 import { useAuth } from '@/contexts/auth-context';
+import { useTratarErro } from '@/hooks/use-tratar-erro';
 import type { AnotacaoComAutor } from '@/models/usuario';
 import { api } from '@/services/api';
 
 export default function ModeracaoScreen() {
   const { token } = useAuth();
+  const tratarErro = useTratarErro();
 
   const [anotacoes, setAnotacoes] = useState<AnotacaoComAutor[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -29,7 +31,7 @@ export default function ModeracaoScreen() {
     try {
       setAnotacoes(await api.listarTodasAnotacoes(token));
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível carregar.');
+      setErro(tratarErro(e, 'Não foi possível carregar.'));
     } finally {
       setCarregando(false);
     }

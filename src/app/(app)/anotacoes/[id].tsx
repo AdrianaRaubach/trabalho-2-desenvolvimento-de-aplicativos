@@ -7,12 +7,14 @@ import { EmptyState } from '@/components/empty-state';
 import { MensagemErro } from '@/components/mensagem-erro';
 import { Colors, Spacing } from '@/constants/theme';
 import { useAuth } from '@/contexts/auth-context';
+import { useTratarErro } from '@/hooks/use-tratar-erro';
 import type { Anotacao } from '@/models/usuario';
 import { api } from '@/services/api';
 
 export default function AnotacaoScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const { token } = useAuth();
+    const tratarErro = useTratarErro();
 
     const [anotacao, setAnotacao] = useState<Anotacao | null>(null);
     const [carregando, setCarregando] = useState(true);
@@ -28,7 +30,7 @@ export default function AnotacaoScreen() {
         try {
             setAnotacao(await api.buscarAnotacao(token, id));
         } catch (e) {
-            setErro(e instanceof Error ? e.message : 'Não foi possível carregar.');
+            setErro(tratarErro(e, 'Não foi possível carregar.'));
         } finally {
             setCarregando(false);
         }

@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Aviso } from '@/components/aviso';
 import { Campo } from '@/components/campo';
 import { Header } from '@/components/header';
 import { MensagemErro } from '@/components/mensagem-erro';
@@ -17,7 +18,7 @@ import { API_URL } from '@/services/api';
 // A tela não guarda o usuário: ela só pede ao contexto para entrar. O que
 // é dela é o estado do FORMULÁRIO — campos, erro e "enviando".
 export default function LoginScreen() {
-  const { entrar } = useAuth();
+  const { entrar, aviso } = useAuth();
 
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -52,6 +53,8 @@ export default function LoginScreen() {
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets>
       <Header title="Entrar" subtitle="Use uma conta de teste ou crie a sua" />
+
+      <Aviso>{aviso}</Aviso>
 
       <View style={styles.formulario}>
         <Campo

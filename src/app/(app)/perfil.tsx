@@ -8,6 +8,7 @@ import { PrimaryButton } from '@/components/primary-button';
 import { SessaoAtual } from '@/components/sessao-atual';
 import { Colors, Spacing } from '@/constants/theme';
 import { useAuth } from '@/contexts/auth-context';
+import { useTratarErro } from '@/hooks/use-tratar-erro';
 import { api } from '@/services/api';
 
 // PERFIL — src/app/(app)/perfil.tsx  ->  rota "/perfil"
@@ -17,6 +18,7 @@ import { api } from '@/services/api';
 // de reiniciar o servidor com o app logado.
 export default function PerfilScreen() {
   const { usuario, token, sair } = useAuth();
+  const tratarErro = useTratarErro();
 
   const [confirmacao, setConfirmacao] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -31,7 +33,7 @@ export default function PerfilScreen() {
       const doServidor = await api.perfil(token);
       setConfirmacao(`O servidor reconhece o token: ${doServidor.nome} (${doServidor.email}).`);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha ao consultar o servidor.');
+      setErro(tratarErro(e, 'Falha ao consultar o servidor.'));
     }
   }
 

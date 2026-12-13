@@ -31,7 +31,8 @@ interface AuthContextValue {
   token: string | null;
   entrar: (email: string, senha: string) => Promise<void>;
   cadastrar: (nome: string, email: string, senha: string) => Promise<void>;
-  sair: () => Promise<void>;
+  aviso: string | null;
+  sair: (motivo?: 'voluntario' | 'expirada') => Promise<void>;
 }
 
 // 1. O canal. O valor inicial (null) só é visto por quem chamar useAuth()
@@ -44,8 +45,10 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   // Token e usuário mudam sempre juntos, então vivem em um único estado.
   const [sessao, setSessao] = useState<Sessao | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
 
   async function entrar(email: string, senha: string) {
+    setAviso(null);
     // Se o servidor recusar, api.login lança um erro — e ele sobe até a tela
     // de login, que é quem sabe mostrar a mensagem. O provider não trata.
     const novaSessao = await api.login(email, senha);
@@ -55,17 +58,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function cadastrar(nome: string, email: string, senha: string) {
+    setAviso(null);
     // O servidor já devolve a sessão no cadastro: quem se cadastra entra.
     const novaSessao = await api.cadastrar(nome, email, senha);
     setSessao(novaSessao);
   }
 
-  async function sair() {
+  async function sair(motivo: 'voluntario' | 'expirada' = 'voluntario') {
     // Avisa o servidor para invalidar o token, mas o logout local acontece
     // de qualquer jeito — mesmo com o servidor fora do ar.
-    if (sessao) {
+    if (sessao && motivo === 'voluntario') {
       await api.sair(sessao.token).catch(() => {});
     }
+    setAviso(motivo === 'expirada' ? 'Sua sessão expirou. Entre novamente.' : null);
     setSessao(null);
   }
 
@@ -76,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         usuario: sessao?.usuario ?? null,
         token: sessao?.token ?? null,
+        aviso,
         entrar,
         cadastrar,
         sair,
