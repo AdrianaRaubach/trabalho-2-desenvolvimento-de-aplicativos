@@ -80,14 +80,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function entrar(email: string, senha: string) {
     setAviso(null);
     setCarregando(true);
-    // Se o servidor recusar, api.login lança um erro — e ele sobe até a tela
-    // de login, que é quem sabe mostrar a mensagem. O provider não trata.
     try {
       const novaSessao = await api.login(email, senha);
       await armazenamento.salvarToken(novaSessao.token).catch(() => {});
       setSessao(novaSessao);
-      // Repare: NENHUMA navegação aqui. Mudar o estado basta — o layout raiz
-      // lê `usuario` e troca as rotas disponíveis sozinho.
     } finally {
       setCarregando(false);
     }

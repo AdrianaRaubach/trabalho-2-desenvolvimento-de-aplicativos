@@ -28,8 +28,6 @@ export default function LoginScreen() {
     setErro(null);
     try {
       await entrar(email, senha);
-      // Deu certo: o AuthProvider mudou `usuario`, o layout raiz reagiu e
-      // esta tela já não existe mais. Não há router.replace('/') aqui.
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível entrar.');
     }

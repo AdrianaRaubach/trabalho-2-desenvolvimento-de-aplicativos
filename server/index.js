@@ -121,8 +121,6 @@ app.post('/auth/login', (req, res) => {
 
   const usuario = banco.autenticar(email, senha);
   if (!usuario) {
-    // A mesma mensagem para "e-mail não existe" e "senha errada": não
-    // contar a quem tenta adivinhar quais e-mails estão cadastrados.
     return res.status(401).json({ mensagem: 'E-mail ou senha incorretos.' });
   }
 

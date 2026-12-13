@@ -39,14 +39,7 @@ function RotasDoApp() {
           headerTintColor: Colors.text,
           contentStyle: { backgroundColor: Colors.background },
         }}>
-        {/* <Stack.Protected> com guard=false REMOVE as rotas filhas do
-            navegador: não dá para chegar nelas nem por link, nem por
-            router.push. E se o usuário estiver em uma delas quando o guard
-            virar false, o Expo Router o leva sozinho para a primeira rota
-            disponível. É isso que faz o login e o logout "navegarem" sem
-            nenhum router.replace() nas telas. */}
 
-        {/* Só existe enquanto NÃO há usuário: login e cadastro. */}
         <Stack.Protected guard={!logado}>
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         </Stack.Protected>
