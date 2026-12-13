@@ -1,6 +1,12 @@
 import Constants from 'expo-constants';
 
-import type { Anotacao, Sessao, Usuario, UsuarioResumo } from '@/models/usuario';
+import type {
+  Anotacao,
+  AnotacaoComAutor,
+  Sessao,
+  Usuario,
+  UsuarioResumo,
+} from '@/models/usuario';
 
 // SERVIÇO DE API — src/services/api.ts
 //
@@ -91,4 +97,7 @@ export const api = {
     requisicao<Anotacao>('/anotacoes', { metodo: 'POST', corpo: { texto }, token }),
 
   listarUsuarios: (token: string | null) => requisicao<UsuarioResumo[]>('/usuarios', { token }),
+
+  listarTodasAnotacoes: (token: string | null) =>
+    requisicao<AnotacaoComAutor[]>('/moderacao/anotacoes', { token }),
 };

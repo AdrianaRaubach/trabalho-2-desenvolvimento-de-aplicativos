@@ -90,6 +90,11 @@ export default function LoginScreen() {
             onPress={() => usarConta('ana@ifrs.edu.br', '123456')}
           />
           <PrimaryButton
+            label="Moderadora"
+            variant="secondary"
+            onPress={() => usarConta('moderador@ifrs.edu.br', 'mod123')}
+          />
+          <PrimaryButton
             label="Administrador"
             variant="secondary"
             onPress={() => usarConta('admin@ifrs.edu.br', 'admin123')}
@@ -135,6 +140,7 @@ const styles = StyleSheet.create({
   },
   atalhos: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: Spacing.sm,
   },
   link: {

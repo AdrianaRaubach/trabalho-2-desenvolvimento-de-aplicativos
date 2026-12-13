@@ -32,6 +32,10 @@ export default function AppLayout() {
       <Stack.Protected guard={usuario?.papel === 'admin'}>
         <Stack.Screen name="admin" options={{ title: 'Administração' }} />
       </Stack.Protected>
+
+      <Stack.Protected guard={usuario?.papel === 'moderador' || usuario?.papel === 'admin'}>
+        <Stack.Screen name="moderacao" options={{ title: 'Moderação' }} />
+      </Stack.Protected>
     </Stack>
   );
 }
