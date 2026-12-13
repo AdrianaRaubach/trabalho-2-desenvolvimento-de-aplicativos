@@ -117,6 +117,12 @@ export function listarTodasAnotacoes() {
     .sort((a, b) => b.criadaEm.localeCompare(a.criadaEm));
 }
 
+export function buscarAnotacao(id, usuarioId) {
+  const anotacao = anotacoes.get(id);
+  if (!anotacao || anotacao.usuarioId !== usuarioId) return null;
+  return anotacao;
+}
+
 export function criarAnotacao(usuarioId, texto) {
   const anotacao = {
     id: randomUUID(),
