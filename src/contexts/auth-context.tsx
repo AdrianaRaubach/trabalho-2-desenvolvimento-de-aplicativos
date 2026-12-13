@@ -1,7 +1,8 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import type { Sessao, Usuario } from '@/models/usuario';
-import { api } from '@/services/api';
+import { api, ApiError } from '@/services/api';
+import { armazenamento } from '@/services/armazenamento';
 
 // CONTEXTO DE AUTENTICAÇÃO — src/contexts/auth-context.tsx
 //
@@ -32,6 +33,7 @@ interface AuthContextValue {
   entrar: (email: string, senha: string) => Promise<void>;
   cadastrar: (nome: string, email: string, senha: string) => Promise<void>;
   carregando: boolean;
+  restaurando: boolean;
   aviso: string | null;
   sair: (motivo?: 'voluntario' | 'expirada') => Promise<void>;
 }
@@ -48,6 +50,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessao, setSessao] = useState<Sessao | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
+  const [restaurando, setRestaurando] = useState(true);
+
+  useEffect(() => {
+    restaurar();
+  }, []);
+
+  async function restaurar() {
+    try {
+      const token = await armazenamento.lerToken();
+      if (token) {
+        const usuario = await api.perfil(token);
+        setSessao({ token, usuario });
+      }
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        await armazenamento.apagarToken().catch(() => {});
+        setAviso('Sua sessão expirou. Entre novamente.');
+      } else {
+        setAviso(
+          'Não foi possível conferir sua sessão. Ela continua salva: recarregue o app para tentar de novo.',
+        );
+      }
+    } finally {
+      setRestaurando(false);
+    }
+  }
 
   async function entrar(email: string, senha: string) {
     setAviso(null);
@@ -56,6 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // de login, que é quem sabe mostrar a mensagem. O provider não trata.
     try {
       const novaSessao = await api.login(email, senha);
+      await armazenamento.salvarToken(novaSessao.token).catch(() => {});
       setSessao(novaSessao);
       // Repare: NENHUMA navegação aqui. Mudar o estado basta — o layout raiz
       // lê `usuario` e troca as rotas disponíveis sozinho.
@@ -70,6 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       // O servidor já devolve a sessão no cadastro: quem se cadastra entra.
       const novaSessao = await api.cadastrar(nome, email, senha);
+      await armazenamento.salvarToken(novaSessao.token).catch(() => {});
       setSessao(novaSessao);
     } finally {
       setCarregando(false);
@@ -82,6 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (sessao && motivo === 'voluntario') {
       await api.sair(sessao.token).catch(() => {});
     }
+    await armazenamento.apagarToken().catch(() => {});
     setAviso(motivo === 'expirada' ? 'Sua sessão expirou. Entre novamente.' : null);
     setSessao(null);
   }
@@ -94,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         usuario: sessao?.usuario ?? null,
         token: sessao?.token ?? null,
         carregando,
+        restaurando,
         aviso,
         entrar,
         cadastrar,

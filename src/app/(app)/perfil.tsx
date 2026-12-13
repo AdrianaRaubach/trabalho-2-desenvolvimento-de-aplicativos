@@ -66,9 +66,9 @@ export default function PerfilScreen() {
       </View>
 
       <Note>
-        A sessão vive só na memória do app: recarregue-o e você volta ao login.
-        Guardar o token no aparelho (AsyncStorage) é assunto da aula de
-        persistência.
+        O token fica salvo no aparelho (AsyncStorage): recarregue o app e você
+        continua logado. Os dados acima vêm do servidor, que confere o token a
+        cada abertura. Sair apaga o token salvo.
       </Note>
 
       <PrimaryButton label={saindo ? 'Saindo…' : 'Sair'} onPress={handleSair} disabled={saindo} />

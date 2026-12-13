@@ -26,8 +26,10 @@ export default function RootLayout() {
 }
 
 function RotasDoApp() {
-  const { usuario, carregando } = useAuth();
+  const { usuario, carregando, restaurando } = useAuth();
   const logado = usuario !== null;
+
+  if (restaurando) return <TelaDeEspera mensagem="Conferindo sua sessão…" />;
 
   return (
     <>
